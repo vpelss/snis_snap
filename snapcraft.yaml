@@ -1,4 +1,5 @@
-name: space-nerds-in-space
+name: space-nerds-in-space-vpelss
+title: Space Nerds In Space
 base: core24
 version: 1.0.8
 platforms:
@@ -17,7 +18,7 @@ confinement: strict
 icon: io.github.smcameron.space-nerds-in-space.svg
 
 apps:
-  space-nerds-in-space:
+  space-nerds-in-space-vpelss:
     command-chain: [desktop-launch-space-nerds-in-space]
     #command: usr/bin/snis_client --fullscreen --auto-download-assets
     command: usr/bin/snis_client
