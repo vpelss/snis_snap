@@ -1,6 +1,6 @@
 name: space-nerds-in-space-vpelss
 title: Space Nerds In Space
-base: core24
+base: core26
 version: 1.0.8
 platforms:
   amd64:
