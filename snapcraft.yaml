@@ -1,7 +1,7 @@
 name: space-nerds-in-space-vpelss
 title: Space Nerds In Space
 base: core26
-version: 1.0.8
+version: 1.1.2
 platforms:
   amd64:
     build-on: [amd64]
@@ -68,7 +68,8 @@ parts:
   space-nerds-in-space-app:
     plugin: make
     source: https://github.com/smcameron/space-nerds-in-space.git
-    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    #source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    #source-commit: 25eb9f110fdd7f36525572d7213ae3a202fcbe1d
     make-parameters:
       - PREFIX=/usr
       - WITHVOICECHAT=yes
