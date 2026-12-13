@@ -10,9 +10,9 @@ platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
-  arm64:
-    build-on: [amd64]
-    build-for: [arm64]
+  #arm64:
+   # build-on: [amd64]
+    #build-for: [arm64]
 summary: Spaceship bridge simulator
 description: |
  Space Nerds In Space is an open source (GPLv2) cooperative multiplayer starship simulator for linux.
