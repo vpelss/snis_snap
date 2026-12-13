@@ -1,13 +1,17 @@
 name: space-nerds-in-space-vpelss
 title: Space Nerds In Space
-base: core26
+base: core24
 version: 1.1.2
+license: GPL-2.0-only
+contact:
+  - vpelss@gmail.com
+  - https://github.com/smcameron/space-nerds-in-space
 platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
   arm64:
-    build-on: [arm64]
+    build-on: [amd64]
     build-for: [arm64]
 summary: Spaceship bridge simulator
 description: |
@@ -15,7 +19,7 @@ description: |
  So go out and get together with a crew of your linux-nerd friends and their computers in a room with a projector or TV, and go forth and explore the galaxy. 
 grade: stable
 confinement: strict
-icon: io.github.smcameron.space-nerds-in-space.svg
+icon: usr/share/applications/io.github.smcameron.space-nerds-in-space.svg
 
 apps:
   space-nerds-in-space-vpelss:
@@ -25,6 +29,7 @@ apps:
     desktop: usr/share/applications/io.github.smcameron.space-nerds-in-space.desktop 
     common-id: io.github.smcameron.space-nerds-in-space
     extensions: [kde-neon-6]
+    #extensions: [gnome]
     plugs: &plugs
       - joystick
       - screen-inhibit-control
@@ -32,6 +37,7 @@ apps:
     command-chain: [desktop-launch-space-nerds-in-space]
     command: usr/bin/snis_launcher
     extensions: [kde-neon-6]
+    #extensions: [gnome]
     plugs: *plugs
 
 plugs:
@@ -70,6 +76,7 @@ parts:
     source: https://github.com/smcameron/space-nerds-in-space.git
     #source-tag: v$SNAPCRAFT_PROJECT_VERSION
     #source-commit: 25eb9f110fdd7f36525572d7213ae3a202fcbe1d
+    parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     make-parameters:
       - PREFIX=/usr
       - WITHVOICECHAT=yes
@@ -90,6 +97,9 @@ parts:
       - libopus-dev 
       - libopus0
 
+      #- libx11-6
+      #- libx11-dev
+
   dependencies:
     after: [space-nerds-in-space-app]
     plugin: nil
@@ -103,13 +113,17 @@ parts:
       - libttspico-utils
       - espeak
       - libcurl4-openssl-dev
+      
+      #- libvorbis0a
+      #- libvorbisfile3
+      #- libx11-6
 
   cleanup:
     after: [space-nerds-in-space-app, dependencies]
     plugin: nil
     build-snaps:
       - mesa-2404
-      - kf6-core24
+      #- kf6-core24
     override-prime: |
       set -eux
       cd /snap/mesa-2404/current/usr/lib
@@ -117,10 +131,10 @@ parts:
       cd /snap/mesa-2404/current/usr/share
       find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
 
-      cd /snap/kf6-core24/current/usr/lib
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      cd /snap/kf6-core24/current/usr/share
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+      #cd /snap/kf6-core24/current/usr/lib
+      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
+      #cd /snap/kf6-core24/current/usr/share
+      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
 
   command-chain:
     after: [cleanup]
