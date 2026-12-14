@@ -3,20 +3,20 @@ title: Space Nerds In Space
 base: core24
 version: 1.1.2
 license: GPL-2.0-only
-contact:
-  - vpelss@gmail.com
-  - https://github.com/smcameron/space-nerds-in-space
+#contact:
+ # - vpelss@gmail.com
+  #- https://github.com/smcameron/space-nerds-in-space
 platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
-  arm64:
-    build-on: [arm64]
-    build-for: [arm64]
-summary: Spaceship bridge simulator
-description: |
- Space Nerds In Space is an open source (GPLv2) cooperative multiplayer starship simulator for linux.
- So go out and get together with a crew of your linux-nerd friends and their computers in a room with a projector or TV, and go forth and explore the galaxy. 
+  #arm64:
+   # build-on: [arm64]
+    #build-for: [arm64]
+#summary: Spaceship bridge simulator
+#description: |
+# Space Nerds In Space is an open source (GPLv2) cooperative multiplayer starship simulator for linux.
+# So go out and get together with a crew of your linux-nerd friends and their computers in a room with a projector or TV, and go forth and explore the galaxy. 
 grade: stable
 confinement: strict
 icon: usr/share/applications/io.github.smcameron.space-nerds-in-space.svg
@@ -103,6 +103,7 @@ parts:
   dependencies:
     after: [space-nerds-in-space-app]
     plugin: nil
+    #parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     stage-packages:
       - libsdl2-2.0-0
       - libdecor-0-0
@@ -112,7 +113,8 @@ parts:
       - libasound2-plugins
       - libttspico-utils
       - espeak
-      - libcurl4-openssl-dev
+      - libcurl4
+      #- libcurl4-openssl-dev
       
       #- libvorbis0a
       #- libvorbisfile3
