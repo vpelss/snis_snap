@@ -1,12 +1,12 @@
 name: space-nerds-in-space-vpelss
 title: Space Nerds In Space
 base: core24
-version: 1.1.2
+#version: 1.1.2
 license: GPL-2.0-only
 adopt-info: space-nerds-in-space-app
-#contact:
- # - vpelss@gmail.com
-  #- https://github.com/smcameron/space-nerds-in-space
+contact:
+  - vpelss@gmail.com
+  - https://github.com/vpelss/snis_snap.git
 platforms:
   amd64:
     build-on: [amd64]
@@ -115,8 +115,8 @@ parts:
       - libttspico-utils
       - espeak
       - libcurl4
-      #- libcurl4-openssl-dev
       
+      #- libcurl4-openssl-dev
       #- libvorbis0a
       #- libvorbisfile3
       #- libx11-6
