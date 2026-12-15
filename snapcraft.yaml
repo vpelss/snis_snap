@@ -5,8 +5,8 @@ version: 1.1.2
 license: GPL-2.0-only
 adopt-info: space-nerds-in-space-app
 contact:
-  - vpelss@gmail.com
-  - https://github.com/vpelss/snis_snap.git
+  - "vpelss@gmail.com"
+  - "https://github.com/vpelss/snis_snap.git"
 platforms:
   amd64:
     build-on: [amd64]
@@ -75,16 +75,18 @@ parts:
     source: https://github.com/smcameron/space-nerds-in-space.git
     source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
-    override-build: |
-      ARGS="PREFIX=/usr WITHVOICECHAT=yes"
-      
-      # Example 1: Condition based on target architecture
-      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
-        ARGS="$ARGS EUSE_GLES=1"
-      fi
-    #make-parameters:
-     # - PREFIX=/usr
-      #- WITHVOICECHAT=yes
+    build-environment:
+      - on arm64:
+        - ARM64ARG: USE_GLES=1
+#    override-build: |       # Example 1: Condition based on target architecture
+ #     ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
+#      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
+ #       ARGS="$ARGS USE_GLES=1"
+  #    fi
+    make-parameters:
+      - PREFIX=/usr
+      - WITHVOICECHAT=yes
+      - $ARM64ARG
 
     build-packages:
       - build-essential
@@ -131,7 +133,7 @@ parts:
     plugin: nil
     build-snaps:
       - mesa-2404
-      #- kf6-core24
+      - kf6-core24
     override-prime: |
       set -eux
       cd /snap/mesa-2404/current/usr/lib
@@ -139,10 +141,10 @@ parts:
       cd /snap/mesa-2404/current/usr/share
       find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
 
-      #cd /snap/kf6-core24/current/usr/lib
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      #cd /snap/kf6-core24/current/usr/share
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+      cd /snap/kf6-core24/current/usr/lib
+      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
+      cd /snap/kf6-core24/current/usr/share
+      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
 
   command-chain:
     after: [cleanup]
