@@ -73,20 +73,20 @@ parts:
   space-nerds-in-space-app:
     plugin: make
     source: https://github.com/smcameron/space-nerds-in-space.git
-    source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
+    #source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
-    build-environment:
-      - on arm64:
-        - ARM64ARG: USE_GLES=1
+#    build-environment:
+ #     - on arm64:
+  #      - ARM64ARG: USE_GLES=1
 #    override-build: |       # Example 1: Condition based on target architecture
  #     ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
 #      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
  #       ARGS="$ARGS USE_GLES=1"
   #    fi
-    make-parameters:
-      - PREFIX=/usr
-      - WITHVOICECHAT=yes
-      - $ARM64ARG
+  #  make-parameters:
+   #   - PREFIX=/usr
+    #  - WITHVOICECHAT=yes
+     # - $ARM64ARG
 
     build-packages:
       - build-essential
