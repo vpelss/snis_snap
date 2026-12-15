@@ -71,6 +71,9 @@ layout:
 parts:
   space-nerds-in-space-app:
     plugin: make
+    configflags:
+      - on arm64:
+        - USE_GLES=1
     source: https://github.com/smcameron/space-nerds-in-space.git
     source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
