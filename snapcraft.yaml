@@ -74,14 +74,16 @@ parts:
     source: https://github.com/smcameron/space-nerds-in-space.git
     source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
-    #build-environment:
-     # - on arm64: 
-      #  - make-parameters: 'USE_GLES=1 REFIX=/usr WITHVOICECHAT=yes'
-      #- else: 
-       # - make-parameters: 'PREFIX=/usr WITHVOICECHAT=yes'
-    make-parameters:
-      - PREFIX=/usr
-      - WITHVOICECHAT=yes
+    override-build: |
+      ARGS="PREFIX=/usr WITHVOICECHAT=yes"
+      
+      # Example 1: Condition based on target architecture
+      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
+        ARGS="$ARGS EUSE_GLES=1"
+      fi
+    #make-parameters:
+     # - PREFIX=/usr
+      #- WITHVOICECHAT=yes
 
     build-packages:
       - build-essential
