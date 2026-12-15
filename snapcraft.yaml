@@ -12,7 +12,7 @@ platforms:
     build-on: [amd64]
     build-for: [amd64]
   arm64:
-    build-on: [arm64]
+    build-on: [amd64]
     build-for: [arm64]
 summary: Spaceship bridge simulator
 grade: stable
@@ -71,15 +71,18 @@ layout:
 parts:
   space-nerds-in-space-app:
     plugin: make
-    configflags:
-      - on arm64:
-        - USE_GLES=1
     source: https://github.com/smcameron/space-nerds-in-space.git
     source-commit: 326a1b932cb99a5a28d9c0d36e79d7e47c0d4558
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
+    #build-environment:
+     # - on arm64: 
+      #  - make-parameters: 'USE_GLES=1 REFIX=/usr WITHVOICECHAT=yes'
+      #- else: 
+       # - make-parameters: 'PREFIX=/usr WITHVOICECHAT=yes'
     make-parameters:
       - PREFIX=/usr
       - WITHVOICECHAT=yes
+
     build-packages:
       - build-essential
       - portaudio19-dev
