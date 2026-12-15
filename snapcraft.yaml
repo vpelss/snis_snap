@@ -1,7 +1,7 @@
 name: space-nerds-in-space-vpelss
 title: Space Nerds In Space
 base: core24
-#version: 1.1.2
+version: 1.1.2
 license: GPL-2.0-only
 adopt-info: space-nerds-in-space-app
 contact:
@@ -15,6 +15,7 @@ platforms:
     build-on: [amd64]
     build-for: [arm64]
 summary: Spaceship bridge simulator
+description: see metainfo
 grade: stable
 confinement: strict
 icon: usr/share/applications/io.github.smcameron.space-nerds-in-space.svg
