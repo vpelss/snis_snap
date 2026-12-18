@@ -70,6 +70,24 @@ layout:
     symlink: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/alsa-lib
 
 parts:
+
+  snis_flatpak:
+    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007
+    source: https://github.com/vpelss/snis_flatpak.git
+    source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
+    #https://forum.snapcraft.io/#p-21225-organize-79
+    organize:  
+      share: usr/share
+      patches: usr/patches
+    #stage:
+      #- ../share
+      #- patches     
+#    override-prime: |
+ #     - cp -R /share $SNAP/share
+  #    - cp -R /patches $SNAP
+   #   - rm -R /share
+    #  - rm -R /patches
+      
   space-nerds-in-space-app:
     plugin: make
     source: https://github.com/smcameron/space-nerds-in-space.git
