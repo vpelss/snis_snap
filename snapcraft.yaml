@@ -73,16 +73,23 @@ parts:
 
   snis_flatpak:
     plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007
-    source: https://github.com/vpelss/snis_flatpak.git
-    source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
+    # local files zoom! https://ubuntu.com/docs/snapcraft/latest/how-to/crafting/include-local-files-and-remote-resources/
+    source: ./snis_flatpak #good grief! they must be in subdirectory not ../ 
+    source-type: local
+    #source: https://github.com/vpelss/snis_flatpak.git
+    #source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
     #https://forum.snapcraft.io/#p-21225-organize-79
     organize:  
-      share: usr/share
+      share: usr/share2
       patches: usr/patches
+      
     #stage:
       #- ../share
       #- patches     
-#    override-prime: |
+    #override-pull: |  
+     # craftctl default
+     # ls -a $CRAFT_PART_INSTALL
+
  #     - cp -R /share $SNAP/share
   #    - cp -R /patches $SNAP
    #   - rm -R /share
@@ -90,14 +97,32 @@ parts:
       
   space-nerds-in-space-app:
     plugin: make
-    source: https://github.com/smcameron/space-nerds-in-space.git
-    source-commit: 9fcbff0da7728d221db90babfbec2e77a0d6c493
+    source: ./space-nerds-in-space
+    source-type: local
+    #source: https://github.com/smcameron/space-nerds-in-space.git
+    #source-commit: 9fcbff0da7728d221db90babfbec2e77a0d6c493
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     build-environment:
       - on arm64:
         - ARM64ARG: USE_GLES=1
       - else:
         - ARM64ARG: ""
+    override-build: |   
+      craftctl default #anchor in overide-
+      # https://ubuntu.com/docs/snapcraft/9/reference/part-environment-variables/
+      #ls -a $CRAFT_PART_SRC
+      #ls -a $CRAFT_PART_SRC_WORK
+      #ls -a $CRAFT_PART_BUILD
+      #ls -a $CRAFT_PART_BUILD_WORK
+      #ls -a $CRAFT_PART_INSTALL
+      #ls -a $CRAFT_PRIME
+      ls -a $CRAFT_PROJECT_DIR/snis_flatpak
+      ls -a $CRAFT_PROJECT_DIR/space-nerds-in-space
+      ls -a $CRAFT_STAGE/usr/share
+      mv $CRAFT_PROJECT_DIR/snis_flatpak/share $CRAFT_PROJECT_DIR/space-nerds-in-space/share
+           
+  #cp -R $CRAFT_PART_INSTALL/usr/share2 $CRAFT_PART_INSTALL//usr/share
+      
 #    override-build: |       # Example 1: Condition based on target architecture
  #     ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
 #      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
