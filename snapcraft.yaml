@@ -72,31 +72,30 @@ layout:
 parts:
 
   snis_flatpak:
-    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007
+    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007 https://ubuntu.com/docs/snapcraft/9/common/craft-parts/reference/plugins/dump_plugin/
     # local files zoom! https://ubuntu.com/docs/snapcraft/latest/how-to/crafting/include-local-files-and-remote-resources/
-    source: ./snis_flatpak #good grief! they must be in subdirectory not ../ 
+    source: ./snis_flatpak #good grief! they must be in subdirectory not in relative folder ../ or absolute folder 
     source-type: local
+    
     #source: https://github.com/vpelss/snis_flatpak.git
     #source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
+    
     #https://forum.snapcraft.io/#p-21225-organize-79
     organize:  
-      share: usr/share2
-      patches: usr/patches
-      
+      share: share2
+      patches: patches      
     #stage:
-      #- ../share
+      #- share
       #- patches     
-    #override-pull: |  
-     # craftctl default
-     # ls -a $CRAFT_PART_INSTALL
-
- #     - cp -R /share $SNAP/share
-  #    - cp -R /patches $SNAP
-   #   - rm -R /share
-    #  - rm -R /patches
-      
+    override-stage: |  
+      craftctl default
+      ls -a $CRAFT_STAGE
+      ls -a $CRAFT_PART_INSTALL 
+            
   space-nerds-in-space-app:
     plugin: make
+    after:
+      - snis_flatpak # so we can copy share folder
     source: ./space-nerds-in-space
     source-type: local
     #source: https://github.com/smcameron/space-nerds-in-space.git
@@ -107,27 +106,35 @@ parts:
         - ARM64ARG: USE_GLES=1
       - else:
         - ARM64ARG: ""
-    override-build: |   
-      craftctl default #anchor in overide-
+    override-build: |
+    
+      # only in override-build
+      #ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
+      #if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
+      #  ARGS="$ARGS USE_GLES=1"
+      #fi
+    
       # https://ubuntu.com/docs/snapcraft/9/reference/part-environment-variables/
-      #ls -a $CRAFT_PART_SRC
-      #ls -a $CRAFT_PART_SRC_WORK
-      #ls -a $CRAFT_PART_BUILD
-      #ls -a $CRAFT_PART_BUILD_WORK
-      #ls -a $CRAFT_PART_INSTALL
-      #ls -a $CRAFT_PRIME
-      ls -a $CRAFT_PROJECT_DIR/snis_flatpak
-      ls -a $CRAFT_PROJECT_DIR/space-nerds-in-space
-      ls -a $CRAFT_STAGE/usr/share
-      mv $CRAFT_PROJECT_DIR/snis_flatpak/share $CRAFT_PROJECT_DIR/space-nerds-in-space/share
-           
-  #cp -R $CRAFT_PART_INSTALL/usr/share2 $CRAFT_PART_INSTALL//usr/share
       
-#    override-build: |       # Example 1: Condition based on target architecture
- #     ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
-#      if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
- #       ARGS="$ARGS USE_GLES=1"
-  #    fi
+      #cp -R $CRAFT_STAGE/share2/* $CRAFT_PART_BUILD/usr/share
+      #craftctl default #run anchor in overide-stage
+      #ls -a $CRAFT_STAGE/usr/share/snis/solarsystems
+          
+      #mv $CRAFT_PROJECT_DIR/snis_flatpak/share/* $SNAPCRAFT_PART_SRC_WORK/share     
+      #chmod -R 0755 $CRAFT_STAGE/usr/share
+
+      ls -a $CRAFT_STAGE #share2 
+
+      craftctl default #run anchor in overide-build
+      ls -a $CRAFT_STAGE/ 
+      ls -a $CRAFT_PART_INSTALL/usr/share
+      cp -R -v $CRAFT_STAGE/share2/* $CRAFT_PART_INSTALL/usr/share
+      ls -a $CRAFT_PART_INSTALL/usr/share/snis/solarsystems
+      
+      #cp break it
+
+      # ls -l /root/parts/space-nerds-in-space-app/install/usr/share/snis/solarsystems/
+      
     make-parameters:
       - PREFIX=/usr
       - WITHVOICECHAT=yes
@@ -176,20 +183,20 @@ parts:
   cleanup:
     after: [space-nerds-in-space-app, dependencies]
     plugin: nil
-    build-snaps:
-      - mesa-2404
-      - kf6-core24
-    override-prime: |
-      set -eux
-      cd /snap/mesa-2404/current/usr/lib
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      cd /snap/mesa-2404/current/usr/share
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
-
-      cd /snap/kf6-core24/current/usr/lib
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      cd /snap/kf6-core24/current/usr/share
+    #build-snaps:
+      #- mesa-2404
+      #- kf6-core24
+    override-prime: |     
+      #set -eux
+      #cd /snap/mesa-2404/current/usr/lib
+      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
+      #cd /snap/mesa-2404/current/usr/share
       #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+      #cd /snap/kf6-core24/current/usr/lib
+      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
+      #cd /snap/kf6-core24/current/usr/share
+      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+      craftctl default 
 
   command-chain:
     after: [cleanup]
