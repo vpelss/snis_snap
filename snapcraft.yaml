@@ -4,20 +4,18 @@ base: core24
 version: 1.1.2
 license: GPL-2.0-only
 adopt-info: space-nerds-in-space-app
-#contact:
- # - vpelss@gmail.com
-  #- https://github.com/smcameron/space-nerds-in-space
+contact:
+  - "vpelss@gmail.com"
+  - "https://github.com/vpelss/snis_snap.git"
 platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
-  #arm64:
-   # build-on: [arm64]
-    #build-for: [arm64]
+  arm64:
+    build-on: [arm64]
+    build-for: [arm64]
 summary: Spaceship bridge simulator
-#description: |
-# Space Nerds In Space is an open source (GPLv2) cooperative multiplayer starship simulator for linux.
-# So go out and get together with a crew of your linux-nerd friends and their computers in a room with a projector or TV, and go forth and explore the galaxy. 
+description: see metainfo
 grade: stable
 confinement: strict
 icon: usr/share/applications/io.github.smcameron.space-nerds-in-space.svg
@@ -26,7 +24,7 @@ apps:
   space-nerds-in-space-vpelss:
     command-chain: [desktop-launch-space-nerds-in-space]
     #command: usr/bin/snis_client --fullscreen --auto-download-assets
-    command: usr/bin/snis_client
+    command: usr/bin/snis_client --fullscreen
     desktop: usr/share/applications/io.github.smcameron.space-nerds-in-space.desktop 
     common-id: io.github.smcameron.space-nerds-in-space
     extensions: [kde-neon-6]
@@ -72,15 +70,45 @@ layout:
     symlink: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/alsa-lib
 
 parts:
+
+  snis_flatpak:
+    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007 
+    #https://ubuntu.com/docs/snapcraft/9/common/craft-parts/reference/plugins/dump_plugin/
+    # local files zoom! https://ubuntu.com/docs/snapcraft/latest/how-to/crafting/include-local-files-and-remote-resources/
+    #source: ./snis_flatpak #good grief! they must be in subdirectory not in relative folder ../ or absolute folder 
+    #source-type: local
+    source: https://github.com/vpelss/snis_flatpak.git
+    source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
+    
+    # https://forum.snapcraft.io/t/snapcraft-yaml-schema/4276#organize-79
+    organize:  
+      share: extra_assets #rename share to extra_assets in stage to avoid conflict
+    #no prime as no build?  
+     
   space-nerds-in-space-app:
     plugin: make
+    after:
+      - snis_flatpak # so we can copy share folder
+    #source: ./space-nerds-in-space
+    #source-type: local
     source: https://github.com/smcameron/space-nerds-in-space.git
-    #source-tag: v$SNAPCRAFT_PROJECT_VERSION
-    #source-commit: 25eb9f110fdd7f36525572d7213ae3a202fcbe1d
+    source-commit: 9fcbff0da7728d221db90babfbec2e77a0d6c493
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
+    build-environment:
+      - on arm64:
+        - ARM64ARG: USE_GLES=1
+      - else:
+        - ARM64ARG: ""
+    override-stage: |   
+      # https://ubuntu.com/docs/snapcraft/9/reference/part-environment-variables/
+      cp -R $CRAFT_STAGE/extra_assets/* $CRAFT_PART_INSTALL/usr/share #copy extra_assets to built files, then stage
+      craftctl default #run anchor in overide-stage
+      
     make-parameters:
       - PREFIX=/usr
       - WITHVOICECHAT=yes
+      - $ARM64ARG
+
     build-packages:
       - build-essential
       - portaudio19-dev
@@ -104,7 +132,6 @@ parts:
   dependencies:
     after: [space-nerds-in-space-app]
     plugin: nil
-    #parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     stage-packages:
       - libsdl2-2.0-0
       - libdecor-0-0
@@ -115,8 +142,8 @@ parts:
       - libttspico-utils
       - espeak
       - libcurl4
-      #- libcurl4-openssl-dev
       
+      #- libcurl4-openssl-dev
       #- libvorbis0a
       #- libvorbisfile3
       #- libx11-6
@@ -124,20 +151,16 @@ parts:
   cleanup:
     after: [space-nerds-in-space-app, dependencies]
     plugin: nil
-    build-snaps:
-      - mesa-2404
-      #- kf6-core24
-    override-prime: |
-      set -eux
-      cd /snap/mesa-2404/current/usr/lib
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      cd /snap/mesa-2404/current/usr/share
-      find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
-
-      #cd /snap/kf6-core24/current/usr/lib
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      #cd /snap/kf6-core24/current/usr/share
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+    override-prime: |     
+     
+      cd $CRAFT_PRIME
+      ls -l $CRAFT_STAGE
+      ls -l .
+      ls -l $CRAFT_PRIME/usr
+      ls -l $CRAFT_PRIME/usr/share/snis/solarsystems
+      rm -R extra_assets
+      rm -R patches
+      craftctl default 
 
   command-chain:
     after: [cleanup]
