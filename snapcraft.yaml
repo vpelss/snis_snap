@@ -72,7 +72,8 @@ layout:
 parts:
 
   snis_flatpak:
-    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007 https://ubuntu.com/docs/snapcraft/9/common/craft-parts/reference/plugins/dump_plugin/
+    plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007 
+    #https://ubuntu.com/docs/snapcraft/9/common/craft-parts/reference/plugins/dump_plugin/
     # local files zoom! https://ubuntu.com/docs/snapcraft/latest/how-to/crafting/include-local-files-and-remote-resources/
     source: ./snis_flatpak #good grief! they must be in subdirectory not in relative folder ../ or absolute folder 
     source-type: local
@@ -82,16 +83,8 @@ parts:
     
     #https://forum.snapcraft.io/#p-21225-organize-79
     organize:  
-      share: share2
-      patches: patches      
-    #stage:
-      #- share
-      #- patches     
-    override-stage: |  
-      craftctl default
-      ls -a $CRAFT_STAGE
-      ls -a $CRAFT_PART_INSTALL 
-            
+      share: extra_assets #rename share to avoid conflict
+      
   space-nerds-in-space-app:
     plugin: make
     after:
@@ -106,7 +99,7 @@ parts:
         - ARM64ARG: USE_GLES=1
       - else:
         - ARM64ARG: ""
-    override-build: |
+    override-stage: |
     
       # only in override-build
       #ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
@@ -115,25 +108,11 @@ parts:
       #fi
     
       # https://ubuntu.com/docs/snapcraft/9/reference/part-environment-variables/
+      cp -R $CRAFT_STAGE/extra_assets/* $CRAFT_PART_INSTALL/usr/share
+      craftctl default #run anchor in overide-stage
       
-      #cp -R $CRAFT_STAGE/share2/* $CRAFT_PART_BUILD/usr/share
-      #craftctl default #run anchor in overide-stage
-      #ls -a $CRAFT_STAGE/usr/share/snis/solarsystems
-          
-      #mv $CRAFT_PROJECT_DIR/snis_flatpak/share/* $SNAPCRAFT_PART_SRC_WORK/share     
-      #chmod -R 0755 $CRAFT_STAGE/usr/share
-
-      ls -a $CRAFT_STAGE #share2 
-
-      craftctl default #run anchor in overide-build
-      ls -a $CRAFT_STAGE/ 
-      ls -a $CRAFT_PART_INSTALL/usr/share
-      cp -R -v $CRAFT_STAGE/share2/* $CRAFT_PART_INSTALL/usr/share
-      ls -a $CRAFT_PART_INSTALL/usr/share/snis/solarsystems
-      
-      #cp break it
-
-      # ls -l /root/parts/space-nerds-in-space-app/install/usr/share/snis/solarsystems/
+      #ls -a $CRAFT_PART_INSTALL/usr/share/snis/solarsystems
+      #ls -a $CRAFT_STAGE/usr/share/snis/solarsystems 
       
     make-parameters:
       - PREFIX=/usr
@@ -196,6 +175,10 @@ parts:
       #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
       #cd /snap/kf6-core24/current/usr/share
       #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
+      
+      cd $CRAFT_PRIME
+      rm -R extra_assets
+      rm -R patches
       craftctl default 
 
   command-chain:
