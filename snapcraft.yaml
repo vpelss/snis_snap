@@ -24,7 +24,7 @@ apps:
   space-nerds-in-space-vpelss:
     command-chain: [desktop-launch-space-nerds-in-space]
     #command: usr/bin/snis_client --fullscreen --auto-download-assets
-    command: usr/bin/snis_client
+    command: usr/bin/snis_client --fullscreen
     desktop: usr/share/applications/io.github.smcameron.space-nerds-in-space.desktop 
     common-id: io.github.smcameron.space-nerds-in-space
     extensions: [kde-neon-6]
@@ -75,44 +75,34 @@ parts:
     plugin: dump #https://forum.snapcraft.io/t/the-dump-plugin/8007 
     #https://ubuntu.com/docs/snapcraft/9/common/craft-parts/reference/plugins/dump_plugin/
     # local files zoom! https://ubuntu.com/docs/snapcraft/latest/how-to/crafting/include-local-files-and-remote-resources/
-    source: ./snis_flatpak #good grief! they must be in subdirectory not in relative folder ../ or absolute folder 
-    source-type: local
+    #source: ./snis_flatpak #good grief! they must be in subdirectory not in relative folder ../ or absolute folder 
+    #source-type: local
+    source: https://github.com/vpelss/snis_flatpak.git
+    source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
     
-    #source: https://github.com/vpelss/snis_flatpak.git
-    #source-commit: 6ae97fb08397c11f222ee21316f9e49db45916cb
-    
-    #https://forum.snapcraft.io/#p-21225-organize-79
+    # https://forum.snapcraft.io/t/snapcraft-yaml-schema/4276#organize-79
     organize:  
-      share: extra_assets #rename share to avoid conflict
-      
+      share: extra_assets #rename share to extra_assets in stage to avoid conflict
+    #no prime as no build?  
+     
   space-nerds-in-space-app:
     plugin: make
     after:
       - snis_flatpak # so we can copy share folder
-    source: ./space-nerds-in-space
-    source-type: local
-    #source: https://github.com/smcameron/space-nerds-in-space.git
-    #source-commit: 9fcbff0da7728d221db90babfbec2e77a0d6c493
+    #source: ./space-nerds-in-space
+    #source-type: local
+    source: https://github.com/smcameron/space-nerds-in-space.git
+    source-commit: 9fcbff0da7728d221db90babfbec2e77a0d6c493
     parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     build-environment:
       - on arm64:
         - ARM64ARG: USE_GLES=1
       - else:
         - ARM64ARG: ""
-    override-stage: |
-    
-      # only in override-build
-      #ARGS="PREFIX=/usr WITHVOICECHAT=yes"    
-      #if [ "$CRAFT_ARCH_BUILD_FOR" = "arm64" ]; then
-      #  ARGS="$ARGS USE_GLES=1"
-      #fi
-    
+    override-stage: |   
       # https://ubuntu.com/docs/snapcraft/9/reference/part-environment-variables/
-      cp -R $CRAFT_STAGE/extra_assets/* $CRAFT_PART_INSTALL/usr/share
+      cp -R $CRAFT_STAGE/extra_assets/* $CRAFT_PART_INSTALL/usr/share #copy extra_assets to built files, then stage
       craftctl default #run anchor in overide-stage
-      
-      #ls -a $CRAFT_PART_INSTALL/usr/share/snis/solarsystems
-      #ls -a $CRAFT_STAGE/usr/share/snis/solarsystems 
       
     make-parameters:
       - PREFIX=/usr
@@ -142,7 +132,6 @@ parts:
   dependencies:
     after: [space-nerds-in-space-app]
     plugin: nil
-    #parse-info: [usr/share/metainfo/io.github.smcameron.space-nerds-in-space.metainfo.xml]
     stage-packages:
       - libsdl2-2.0-0
       - libdecor-0-0
@@ -162,21 +151,13 @@ parts:
   cleanup:
     after: [space-nerds-in-space-app, dependencies]
     plugin: nil
-    #build-snaps:
-      #- mesa-2404
-      #- kf6-core24
     override-prime: |     
-      #set -eux
-      #cd /snap/mesa-2404/current/usr/lib
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      #cd /snap/mesa-2404/current/usr/share
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
-      #cd /snap/kf6-core24/current/usr/lib
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/lib/{} \;
-      #cd /snap/kf6-core24/current/usr/share
-      #find . -type f,l -exec rm -f $CRAFT_PRIME/usr/share/{} \;
-      
+     
       cd $CRAFT_PRIME
+      ls -l $CRAFT_STAGE
+      ls -l .
+      ls -l $CRAFT_PRIME/usr
+      ls -l $CRAFT_PRIME/usr/share/snis/solarsystems
       rm -R extra_assets
       rm -R patches
       craftctl default 
